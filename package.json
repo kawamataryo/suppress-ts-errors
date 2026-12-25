@@ -52,7 +52,7 @@
     "lint-staged": "17.7.1",
     "semantic-release": "26.0.3",
     "ts-node": "10.9.2",
-    "typescript": "6.0.3",
+    "typescript": "7.1.2",
     "vitest": "3.2.7"
   },
   "lint-staged": {
