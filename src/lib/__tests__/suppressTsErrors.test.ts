@@ -308,6 +308,87 @@ describe("suppressTsErrors", () => {
       `,
       expectedCommentCount: 2,
     },
+    {
+      text: `
+        const myVariable = 3;
+        const myTemplateLiteral = \`
+          The following line has a TS error:
+          \${myVariable[0]}
+        \`;
+      `,
+      fileName: "target.ts",
+      commentType: 1,
+      withErrorCode: true,
+      expectedText: `
+        const myVariable = 3;
+        const myTemplateLiteral = \`
+          The following line has a TS error:\${"" /* @ts-expect-error TS7053 */}
+          \${myVariable[0]}
+        \`;
+      `,
+      expectedCommentCount: 1,
+    },
+    {
+      text: `
+        const a = 3;
+        const t = \`foo
+          text \${a[0]} tail
+        \`;
+      `,
+      fileName: "target.ts",
+      commentType: 1,
+      withErrorCode: true,
+      expectedText: `
+        const a = 3;
+        const t = \`foo\${"" /* @ts-expect-error TS7053 */}
+          text \${a[0]} tail
+        \`;
+      `,
+      expectedCommentCount: 1,
+    },
+    {
+      text: `
+        const a = 3;
+        const b = [1];
+        const t = \`
+          \${a[0]}
+          \${b.foo}
+        \`;
+      `,
+      fileName: "target.ts",
+      commentType: 1,
+      withErrorCode: true,
+      expectedText: `
+        const a = 3;
+        const b = [1];
+        const t = \`\${"" /* @ts-expect-error TS7053 */}
+          \${a[0]}\${"" /* @ts-expect-error TS2339 */}
+          \${b.foo}
+        \`;
+      `,
+      expectedCommentCount: 2,
+    },
+    {
+      text: `
+        const a = 3;
+        const t = \`foo \${
+          a[0]
+        }
+        \`;
+      `,
+      fileName: "target.ts",
+      commentType: 1,
+      withErrorCode: true,
+      expectedText: `
+        const a = 3;
+        const t = \`foo \${
+          // @ts-expect-error TS7053
+          a[0]
+        }
+        \`;
+      `,
+      expectedCommentCount: 1,
+    },
   ])(
     "suppress ts error $text",
     ({

@@ -53,6 +53,37 @@ function isSomKindOfJsxAtLine(
   return (isJsxElement && !isJsxStartOpeningElement) || isInnerJsxElement;
 }
 
+const buildCommentText = ({
+  commentType,
+  errorCode,
+  withErrorCode,
+  message,
+}: {
+  commentType: number;
+  errorCode: number;
+  withErrorCode: boolean;
+  message?: string;
+}): string => {
+  const comment =
+    commentType === 1 ? COMMENT_TYPE.EXPECT_ERROR : COMMENT_TYPE.IGNORE;
+  const commentErrorCode = withErrorCode ? ` TS${errorCode}` : "";
+  const commentMessage = message ? ` ${message}` : "";
+  return `${comment}${commentErrorCode}${commentMessage}`;
+};
+
+export const buildTemplateComment = ({
+  commentType,
+  errorCode,
+  withErrorCode,
+  message,
+}: {
+  commentType: number;
+  errorCode: number;
+  withErrorCode: boolean;
+  message?: string;
+}): string =>
+  `\${"" /* ${buildCommentText({ commentType, errorCode, withErrorCode, message })} */}`;
+
 export const buildComment = ({
   sourceFile,
   lineNumber,
@@ -68,17 +99,19 @@ export const buildComment = ({
   withErrorCode: boolean;
   message?: string;
 }): string => {
-  const comment =
-    commentType === 1 ? COMMENT_TYPE.EXPECT_ERROR : COMMENT_TYPE.IGNORE;
   const whiteSpaceCount = getWhiteSpaceCountFromLineNumber(
     sourceFile,
     lineNumber,
   );
-  const commentErrorCode = withErrorCode ? ` TS${errorCode}` : "";
-  const commentMessage = message ? ` ${message}` : "";
+  const commentText = buildCommentText({
+    commentType,
+    errorCode,
+    withErrorCode,
+    message,
+  });
   return isSomKindOfJsxAtLine(sourceFile, lineNumber)
     ? `${" ".repeat(whiteSpaceCount)}{/*\n${" ".repeat(
         whiteSpaceCount + 1,
-      )}// ${comment}${commentErrorCode}${commentMessage} */}`
-    : `${" ".repeat(whiteSpaceCount)}// ${comment}${commentErrorCode}${commentMessage}`;
+      )}// ${commentText} */}`
+    : `${" ".repeat(whiteSpaceCount)}// ${commentText}`;
 };
